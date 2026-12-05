@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="./images/icon.png">
+    <title>Elora Planner</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/profile.css"
+</head>
+
+<body>
+    <nav>
+        <div class="nav-left">
+            <button id="menuBtn" class="theme-btn menu-btn" title="Menu" aria-label="Open menu">☰</button>
+            <h2><a href="#dashboard">⋆𐙚Elora</a></h2>
+        </div>
+        <div id="navOverlay" class="nav-overlay"></div>
+        <div id="sidebarLinks" class="links">
+            <button id="menuClose" class="sidebar-close" aria-label="Close menu">✕</button>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#task">Tasks & Deadlines</a>
+            <a href="#completed" id="completedNavLink">Completed⋆</a>
+            <a href="#timetable">Timetable</a>
+            <a href="#study">Study Session</a>
+            <a href="#cal">Calendar</a>
+        </div>
+        <div class="nav-right" style="display: flex; align-items: center; gap: 12px; position: relative;">
+    <button id="paletteBtn" class="theme-btn" title="Choose Color Palette" aria-label="Choose color palette"
+        aria-haspopup="true" aria-expanded="false" aria-controls="paletteMenu">꩜</button>
+
+    <div id="paletteMenu" class="palette-menu" role="menu">
+        <span style="font-size: 13px; font-weight: bold; text-align: center;">Preset Palettes</span>
+        <button class="palette-option-btn active-option" data-palette="pink">Elora</button>
+        <button class="palette-option-btn" data-palette="bubblegum">Bubblegum Pink</button>
+        <button class="palette-option-btn" data-palette="lavender">Lavender Dream</button>
+        <button class="palette-option-btn" data-palette="mint">Mint Fresh</button>
+        <button class="palette-option-btn" data-palette="peach">Peach Sunset</button>
+        <button class="palette-option-btn" data-palette="blue">Ocean Blue</button>
+        <button class="palette-option-btn" data-palette="sky">Sky Blue</button>
+        <button class="palette-option-btn" data-palette="yellow">Sunny Yellow</button>
+        <button class="palette-option-btn" data-palette="red">Cherry Red</button>
+        <button class="palette-option-btn" data-palette="black">Midnight Black</button>
+
+        <div class="custom-colors-section">
+            <span style="font-size: 12px; font-weight: bold; text-align: center;">Custom Multi-Colors</span>
+            <label>Background: <input type="color" id="colBg" value="#fde1ed"></label>
+            <label>Cards/Inputs: <input type="color" id="colCard" value="#fdcde2"></label>
+            <label>Text/Borders: <input type="color" id="colText" value="#2a090e"></label>
+            <label>Page Base: <input type="color" id="colPage" value="#f9e9e9"></label>
+        </div>
+    </div>
+
+    <button id="themeToggleBtn" class="theme-btn" title="Switch Light/Dark Mode"
+        aria-label="Toggle dark mode">˚☾⭒</button>
+
+    <div class="user-menu-wrap">
+        <button type="button" id="userBtn" class="user-btn" title="Account" aria-label="Account menu"
+            aria-haspopup="true" aria-expanded="false" aria-controls="userMenu">
+            <span id="navAvatarInitial">?</span>
+        </button>
+        <div id="userMenu" class="user-menu" role="menu">
+            <div class="user-menu-head">
+                <b id="navUserName"></b>
+                <small id="navUserHandle"></small>
+            </div>
+            <a href="#profile" role="menuitem">Profile</a>
+            <a href="#progress" role="menuitem">Progress Tracking</a>
+            <button type="button" data-logout role="menuitem">Logout</button>
+        </div>
+    </div>
+</div>
+    </nav>
+
+    <div id="dashboard" class="page-section" style="display: none;">
+        <div class="list" style="margin-top: 0;">
+            <h2 id="dashWelcome">✮Welcome back</h2>
+            <p id="dashDate" class="progress-text"></p>
+            <div class="progress-bar-wrap">
+                <div id="dashFill" class="progress-bar-fill"></div>
+            </div>
+            <p id="dashProgressText" class="progress-text"></p>
+        </div>
+
+        <div id="dashStats" class="stats-grid"></div>
+
+        <div class="dash-grid">
+            <div class="list">
+                <h2>✮Next Deadlines</h2>
+                <div id="dashUpcoming" class="tasks-list single-col"></div>
+            </div>
+            <div class="list">
+                <h2>✮Today's Classes</h2>
+                <div id="dashClasses" class="tasks-list single-col"></div>
+            </div>
+            <div class="list">
+                <h2>✮Today's Study</h2>
+                <div id="dashStudy" class="tasks-list single-col"></div>
+                <a href="#study" class="submit-btn link-btn">Start studying</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="task" class="page-section" style="display: none;">
+        <div class="add">
+            <h2>✮Add New Task & Deadline</h2>
+
+            <form id="taskForm">
+                <div class="form-group">
+                    <label for="taskName">Task Name:</label>
+                    <input type="text" id="taskName" placeholder="Enter task title..." required>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskTime">Deadline & Time:</label>
+                    <input type="datetime-local" id="taskTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskPriority">Priority:</label>
+                    <select id="taskPriority" required>
+                        <option value="high">High</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskCategory">Category:</label>
+                    <select id="taskCategory" required>
+                        <option value="study">Study</option>
+                        <option value="assignment">Assignment</option>
+                        <option value="exam">Exam</option>
+                        <option value="project">Project</option>
+                        <option value="personal">Personal</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn" id="taskSubmitBtn">Add Task</button>
+                <button type="button" class="submit-btn" id="cancelEditBtn" style="display: none;">Cancel</button>
+            </form>
+            <p class="hint-text">Reminders only work while this tab is open.</p>
+        </div>
+
+        <div class="list">
+            <h2>✮Your Tasks List</h2>
+            <div id="tasksList" class="tasks-list"></div>
+        </div>
+    </div>
+
+    <div id="completed" class="page-section" style="display: none;">
+        <div class="list">
+            <h2>✮Completed Tasks History</h2>
+            <div id="completedTasksList" class="tasks-list"></div>
+        </div>
+    </div>
+
+    <div id="timetable" class="page-section" style="display: none;">
+        <div class="add">
+            <h2>✮Add Class to Timetable</h2>
+            <form id="timetableForm">
+                <div class="form-group">
+                    <label for="classDay">Day:</label>
+                    <select id="classDay" required>
+                        <option value="saturday">Saturday</option>
+                        <option value="sunday" selected>Sunday</option>
+                        <option value="monday">Monday</option>
+                        <option value="tuesday">Tuesday</option>
+                        <option value="wednesday">Wednesday</option>
+                        <option value="thursday">Thursday</option>
+                        <option value="friday">Friday</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="startTime">From:</label>
+                    <input type="time" id="startTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="endTime">To:</label>
+                    <input type="time" id="endTime" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="subjectName">Subject:</label>
+                    <input type="text" id="subjectName" placeholder="e.g. Web Programming" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="classRoom">Room:</label>
+                    <input type="text" id="classRoom" placeholder="e.g. B412" style="width: 90px;" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="classType">Type:</label>
+                    <select id="classType" required>
+                        <option value="lec">Lec</option>
+                        <option value="lab">Lab</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="submit-btn">Add to Table</button>
+            </form>
+        </div>
+        <div class="list">
+            <div class="table-header">
+                <h2>✮My Study Timetable</h2>
+                <div class="legend">
+                    <span class="badge-lec">Lec</span>
+                    <span class="badge-lab">Lab</span>
+                </div>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="elora-table">
+                    <thead>
+                        <tr>
+                            <th class="time-col">Time</th>
+                            <th>Saturday</th>
+                            <th>Sunday</th>
+                            <th>Monday</th>
+                            <th>Tuesday</th>
+                            <th>Wednesday</th>
+                            <th>Thursday</th>
+                            <th>Friday</th>
+                        </tr>
+                    </thead>
+                    <tbody id="timetableBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="study" class="page-section" style="display: none;">
+        <div class="list" style="margin-top: 0;">
+            <h2>✮Study Session</h2>
+
+            <div class="study-modes">
+                <button class="mode-btn active-mode" data-mode="focus" data-minutes="25">Focus</button>
+                <button class="mode-btn" data-mode="short" data-minutes="5">Short Break</button>
+                <button class="mode-btn" data-mode="long" data-minutes="15">Long Break</button>
+            </div>
+
+            <div class="study-custom">
+                <div class="form-group">
+                    <label for="studySubject">Studying:</label>
+                    <input type="text" id="studySubject" placeholder="e.g. Math">
+                </div>
+                <div class="form-group">
+                    <label for="customMinutes">Minutes:</label>
+                    <input type="number" id="customMinutes" min="1" max="180" value="25" style="width: 80px;">
+                </div>
+                <div class="form-group">
+                    <input type="checkbox" id="autoStart" style="width: 20px; height: 20px;">
+                    <label for="autoStart" style="font-size: 16px;">Auto-start next</label>
+                </div>
+            </div>
+
+            <div id="timerCircle" class="timer-circle">
+                <span id="timerDisplay">25:00</span>
+                <small id="timerModeLabel">Focus</small>
+            </div>
+
+            <p id="studyInfo" class="progress-text" style="text-align: center;"></p>
+
+            <div class="timer-controls">
+                <button id="timerStart" class="timer-btn">Start</button>
+                <button id="timerReset" class="timer-btn">Reset</button>
+                <button id="timerSkip" class="timer-btn">Skip</button>
+            </div>
+        </div>
+
+        <div class="list">
+            <h2>✮Today</h2>
+            <div id="studyStats" class="stats-grid" style="grid-template-columns: repeat(3, 1fr);"></div>
+            <div id="studyLogList" class="tasks-list"></div>
+        </div>
+    </div>
+
+    <div id="cal" class="page-section" style="display: none;">
+        <div class="list" style="margin-top: 0;">
+            <div class="cal-header">
+                <button id="calPrev" class="cal-nav-btn" title="Previous month" aria-label="Previous month">◀</button>
+                <h2 id="calTitle"></h2>
+                <button id="calNext" class="cal-nav-btn" title="Next month" aria-label="Next month">▶</button>
+            </div>
+
+            <div class="cal-legend">
+                <span><i class="cal-dot high"></i> Task (High)</span>
+                <span><i class="cal-dot medium"></i> Task (Medium)</span>
+                <span><i class="cal-dot low"></i> Task (Low)</span>
+                <span><i class="cal-dot class"></i> Class</span>
+                <span><i class="cal-dot study"></i> Study</span>
+            </div>
+
+            <div id="calWeekdays" class="cal-grid"></div>
+            <div id="calDays" class="cal-grid"></div>
+        </div>
+
+        <div class="list">
+            <h2 id="calSelectedTitle">✮Select a day</h2>
+            <div id="calDayContent"></div>
+        </div>
+    </div>
+
+    <div id="progress" class="page-section" style="display: none;">
+        <div class="list" style="margin-top: 0;">
+            <h2>✮Overall Progress</h2>
+            <div class="progress-bar-wrap">
+                <div id="overallFill" class="progress-bar-fill"></div>
+            </div>
+            <p id="overallText" class="progress-text"></p>
+        </div>
+
+        <div id="statsGrid" class="stats-grid"></div>
+
+        <div class="list">
+            <h2>✮Progress by Category</h2>
+            <div id="categoryBars"></div>
+        </div>
+
+        <div class="list">
+            <h2>✮This Week (Sat - Fri)</h2>
+            <div id="weekBars"></div>
+        </div>
+
+        <div class="list">
+            <h2>✮Backup</h2>
+            <p class="hint-text">Save your data to a file, or restore it from a previous backup.</p>
+            <div class="backup-actions">
+                <button type="button" id="exportBtn" class="submit-btn">Export data</button>
+                <button type="button" id="importBtn" class="submit-btn">Import data</button>
+                <input type="file" id="importFile" accept="application/json" hidden>
+            </div>
+        </div>
+    </div>
+    <div id="profile" class="page-section" style="display: none;">
+    <div class="profile-layout">
+
+        <aside class="list profile-card">
+            <div class="avatar-wrap">
+                <div class="avatar" id="profAvatar">
+                    <span id="profAvatarInitial">?</span>
+                </div>
+                <button type="button" class="avatar-edit" id="avatarBtn" title="Change photo" aria-label="Change photo">✎</button>
+                <input type="file" id="avatarFile" accept="image/*" hidden>
+            </div>
+            <button type="button" class="link-like" id="avatarRemove">Remove photo</button>
+
+            <h2 id="profCardName"></h2>
+            <p class="profile-handle" id="profCardUser"></p>
+            <span class="profile-badge" id="profCardAge"></span>
+
+            <div class="profile-stats">
+                <div><b id="profStatTasks">0</b><small>Tasks done</small></div>
+                <div><b id="profStatSessions">0</b><small>Sessions</small></div>
+                <div><b id="profStatMinutes">0</b><small>Focus min</small></div>
+            </div>
+
+            <button type="button" data-logout class="submit-btn">Logout</button>
+        </aside>
+
+        <div class="profile-main">
+            <div class="list">
+                <h2>✮Edit Profile</h2>
+                <form id="profileForm" class="profile-form">
+                    <div class="field">
+                        <label for="profUsername">Username:</label>
+                        <input type="text" id="profUsername" disabled>
+                    </div>
+                    <div class="field">
+                        <label for="profName">Display name:</label>
+                        <input type="text" id="profName" maxlength="30" placeholder="Your name">
+                    </div>
+                    <div class="field">
+                        <label for="profAge">Age:</label>
+                        <input type="number" id="profAge" min="5" max="120" placeholder="e.g. 20">
+                    </div>
+                    <div class="field">
+                        <label for="profEmail">Email:</label>
+                        <input type="email" id="profEmail" placeholder="you@example.com">
+                    </div>
+                    <button type="submit" class="submit-btn">Save changes</button>
+                </form>
+                <p id="profileMsg" class="hint-text" role="status"></p>
+            </div>
+
+            <div class="list">
+                <h2>✮Change Password</h2>
+                <form id="passwordForm" class="password-form">
+                    <input type="password" id="curPass" placeholder="Current password" required autocomplete="current-password">
+                    <input type="password" id="newPass" placeholder="New password (min 6)" required minlength="6" autocomplete="new-password">
+                    <input type="password" id="newPass2" placeholder="Confirm new password" required autocomplete="new-password">
+                    <button type="submit" class="submit-btn">Update password</button>
+                </form>
+                <p id="passwordMsg" class="hint-text" role="status"></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+    <div id="alarmModal" class="alarm-modal" role="alertdialog" aria-modal="true" aria-labelledby="alarmTitle"
+        aria-describedby="alarmMsg">
+        <div class="alarm-box">
+            <div class="alarm-icon">🔔</div>
+            <h2 id="alarmTitle"></h2>
+            <p id="alarmMsg"></p>
+            <div class="alarm-actions">
+                <button id="alarmDone" class="timer-btn" style="display: none;">Mark Done</button>
+                <button id="alarmStop" class="timer-btn">Stop</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/helpers.js"></script>
+    <script src="js/theme.js"></script>
+    <script src="js/alarm.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/timetable.js"></script>
+    <script src="js/study.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/progress.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/profile.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/main.js"></script>
+</body>
+
+</html>

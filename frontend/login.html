@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Elora – Login</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="auth-wrap">
+    <div class="list auth-box">
+      <h2>⋆𐙚Elora</h2>
+      <div class="study-modes">
+        <button class="mode-btn active-mode" id="tabLogin" type="button">Login</button>
+        <button class="mode-btn" id="tabSignup" type="button">Sign up</button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <input type="text" id="loginUser" placeholder="Username" required autocomplete="username">
+        <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
+        <button class="submit-btn" type="submit">Login</button>
+      </form>
+
+      <form id="signupForm" class="auth-form" style="display:none">
+        <input type="text" id="signupUser" placeholder="Username" required autocomplete="username">
+        <input type="password" id="signupPass" placeholder="Password (min 6)" required minlength="6" autocomplete="new-password">
+        <input type="password" id="signupPass2" placeholder="Confirm password" required autocomplete="new-password">
+        <button class="submit-btn" type="submit">Create account</button>
+      </form>
+
+      <p id="authMsg" class="hint-text" role="alert"></p>
+    </div>
+  </div>
+  <script src="js/auth.js"></script>
+</body>
+</html>
