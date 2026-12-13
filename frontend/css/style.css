@@ -487,11 +487,6 @@ input {
     text-decoration: none;
 }
 
-select:hover {
-    background-color: var(--input-bg);
-    border: 3px solid var(--border-color);
-    color: var(--text-color);
-}
 
 select {
     border: 3px dashed var(--border-color);
@@ -501,6 +496,12 @@ select {
     color: var(--text-color);
     font-size: 15px;
     cursor: pointer;
+}
+
+select:hover {
+    background-color: var(--input-bg);
+    border: 3px solid var(--border-color);
+    color: var(--text-color);
 }
 
 .form-group {
@@ -1478,4 +1479,7 @@ input[type="checkbox"] {
     border: 2px solid #cfe3ff;
     color: #1e3a8a;
     cursor: pointer;
+}
+input{
+    background-color: var(--card-bg);
 }

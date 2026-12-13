@@ -6,17 +6,17 @@ function renderProfile() {
 
     const form = document.getElementById('profileForm');
     if (!form) return;
-    const u = getUsers()[currentUser] || {};
+    const u = me;
 
-    document.getElementById('profUsername').value = currentUser || '';
+    document.getElementById('profUsername').value = u.username || '';
     document.getElementById('profName').value = u.name || '';
     document.getElementById('profEmail').value = u.email || '';
     document.getElementById('profAge').value = u.age || '';
 
     /* Side card */
-    const shownName = u.name || currentUser || '';
+    const shownName = u.name || u.username || ''
     document.getElementById('profCardName').textContent = shownName;
-    document.getElementById('profCardUser').textContent = '@' + (currentUser || '');
+    document.getElementById('profCardUser').textContent = '@' + (u.username || '');
 
     const ageEl = document.getElementById('profCardAge');
     ageEl.textContent = u.age ? `${u.age} years old` : 'Age not set';
@@ -93,10 +93,7 @@ if (avatarBtn && avatarFile) {
 
         try {
             const dataUrl = await resizeImageToDataURL(file);
-            const users = getUsers();
-            if (!users[currentUser]) return;
-            users[currentUser].avatar = dataUrl;
-            saveUsers(users);
+            me = await api('/users/' + userId, 'PATCH', { avatar: dataUrl });
             setProfileMsg('Photo updated ✮');
             renderProfile();
         } catch (err) {
@@ -106,25 +103,24 @@ if (avatarBtn && avatarFile) {
 }
 
 if (avatarRemove) {
-    avatarRemove.addEventListener('click', () => {
-        const users = getUsers();
-        if (!users[currentUser]) return;
-        delete users[currentUser].avatar;
-        saveUsers(users);
-        setProfileMsg('Photo removed.');
-        renderProfile();
+        avatarRemove.addEventListener('click', async () => {
+        try {
+            me = await api('/users/' + userId, 'PATCH', { avatar: '' });
+            setProfileMsg('Photo removed.');
+            renderProfile();
+        } catch (err) {
+            setProfileMsg(err.message);
+        }
     });
 }
 
 const profileForm = document.getElementById('profileForm');
 if (profileForm) {
-    profileForm.addEventListener('submit', e => {
+        profileForm.addEventListener('submit', async e => {
         e.preventDefault();
-        const users = getUsers();
-        if (!users[currentUser]) return;
 
         const ageRaw = document.getElementById('profAge').value.trim();
-        let age = '';
+        let age = null;
         if (ageRaw !== '') {
             age = Number(ageRaw);
             if (!Number.isInteger(age) || age < 5 || age > 120) {
@@ -133,37 +129,40 @@ if (profileForm) {
             }
         }
 
-        users[currentUser].name = document.getElementById('profName').value.trim();
-        users[currentUser].email = document.getElementById('profEmail').value.trim();
-        users[currentUser].age = age;
-        saveUsers(users);
-        setProfileMsg('Profile saved ✮');
-        renderProfile();
-        renderDashboard();
+        try {
+            me = await api('/users/' + userId, 'PATCH', {
+                name: document.getElementById('profName').value.trim(),
+                email: document.getElementById('profEmail').value.trim(),
+                age: age
+            });
+            setProfileMsg('Profile saved ✮');
+            renderProfile();
+            renderDashboard();
+        } catch (err) {
+            setProfileMsg(err.message);
+        }
     });
 }
 
 const passwordForm = document.getElementById('passwordForm');
 if (passwordForm) {
-    passwordForm.addEventListener('submit', async e => {
+        passwordForm.addEventListener('submit', async e => {
         e.preventDefault();
         const out = document.getElementById('passwordMsg');
-        const users = getUsers();
-        const u = users[currentUser];
         const cur = document.getElementById('curPass').value;
         const np = document.getElementById('newPass').value;
         const np2 = document.getElementById('newPass2').value;
 
-        if (!u) { out.textContent = 'Account not found.'; return; }
-        if ((await hashPassword(cur, u.salt)) !== u.hash) { out.textContent = 'Current password is wrong.'; return; }
         if (np.length < 6) { out.textContent = 'New password must be at least 6 characters.'; return; }
         if (np !== np2) { out.textContent = 'Passwords do not match.'; return; }
 
-        const salt = makeSalt();
-        users[currentUser] = { ...u, salt, hash: await hashPassword(np, salt) };
-        saveUsers(users);
-        passwordForm.reset();
-        out.textContent = 'Password updated ✮';
+        try {
+            await api('/users/' + userId + '/password', 'PATCH', { currentPassword: cur, newPassword: np });
+            passwordForm.reset();
+            out.textContent = 'Password updated ✮';
+        } catch (err) {
+            out.textContent = err.message;
+        }
     });
 }
 
@@ -175,8 +174,8 @@ const userMenu = document.getElementById('userMenu');
 
 function renderNavUser() {
     if (!userBtn) return;
-    const u = getUsers()[currentUser] || {};
-    const shownName = u.name || currentUser || '';
+   const u = me;
+    const shownName = u.name || u.username || ''
 
     const initial = document.getElementById('navAvatarInitial');
     if (u.avatar) {
@@ -189,7 +188,7 @@ function renderNavUser() {
     }
 
     document.getElementById('navUserName').textContent = shownName;
-    document.getElementById('navUserHandle').textContent = '@' + (currentUser || '');
+    document.getElementById('navUserHandle').textContent = '@' + (u.username || '')
 
     const h = window.location.hash;
     userBtn.classList.toggle('active', h === '#profile' || h === '#progress');

@@ -3,15 +3,7 @@
    ============================================================ */
 const HOUR_MS = 60 * 60 * 1000;
 
-let tasks = load('myTasks', []);
-if (!Array.isArray(tasks)) tasks = [];
-
-tasks.forEach(task => {
-    const left = task.time - Date.now();
-    if (task.reminded3h === undefined) task.reminded3h = left <= 3 * HOUR_MS;
-    if (task.reminded1h === undefined) task.reminded1h = left <= HOUR_MS;
-});
-save('myTasks', tasks);
+let tasks = [];
 
 const taskForm = document.getElementById('taskForm');
 const taskSubmitBtn = document.getElementById('taskSubmitBtn');
@@ -47,7 +39,7 @@ function stopEditing() {
 if (cancelEditBtn) cancelEditBtn.addEventListener('click', stopEditing);
 
 if (taskForm) {
-    taskForm.addEventListener('submit', function (e) {
+    taskForm.addEventListener('submit', async function (e) {
         e.preventDefault();
         askNotificationPermission();
 
@@ -61,37 +53,30 @@ if (taskForm) {
         const timeMs = new Date(taskTime).getTime();
         if (isNaN(timeMs)) return;
 
-        if (editingTaskId !== null) {
-            tasks = tasks.map(t => t.id === editingTaskId ? {
-                ...t,
-                name: taskName,
-                time: timeMs,
-                priority: taskPriority,
-                category: taskCategory,
-                notified: false,
-                reminded3h: timeMs - Date.now() <= 3 * HOUR_MS,
-                reminded1h: timeMs - Date.now() <= HOUR_MS
-            } : t);
-            save('myTasks', tasks);
-            stopEditing();
-            renderTasksList();
-            return;
-        }
-
-        tasks.push({
-            id: Date.now(),
+        const data = {
             name: taskName,
             time: timeMs,
             priority: taskPriority,
             category: taskCategory,
-            completed: false,
             notified: false,
             reminded3h: timeMs - Date.now() <= 3 * HOUR_MS,
             reminded1h: timeMs - Date.now() <= HOUR_MS
-        });
-        save('myTasks', tasks);
-        renderTasksList();
-        this.reset();
+        };
+
+        try {
+            if (editingTaskId !== null) {
+                const updated = await api('/tasks/' + editingTaskId, 'PATCH', data);
+                tasks = tasks.map(t => t.id === editingTaskId ? updated : t);
+                stopEditing();
+            } else {
+                const created = await api('/tasks', 'POST', { ...data, owner: userId });
+                tasks.push(created);
+                taskForm.reset();
+            }
+            renderTasksList();
+        } catch (err) {
+            alert(err.message);
+        }
     });
 }
 
@@ -152,62 +137,58 @@ function createTaskCard(task, isCompleted) {
     `;
 }
 
-function completeTask(id) {
-    tasks = tasks.map(task => {
-        if (task.id === id) {
-            return { ...task, completed: true };
-        }
-        return task;
-    });
-    save('myTasks', tasks);
-    renderTasksList();
+async function completeTask(id) {
+    try {
+        const updated = await api('/tasks/' + id, 'PATCH', { completed: true });
+        tasks = tasks.map(task => task.id === id ? updated : task);
+        renderTasksList();
+    } catch (err) {
+        alert(err.message);
+    }
 }
 
-function deleteTask(id) {
-    if (editingTaskId === id) stopEditing();
-    tasks = tasks.filter(task => task.id !== id);
-    save('myTasks', tasks);
-    renderTasksList();
+async function deleteTask(id) {
+    try {
+        await api('/tasks/' + id, 'DELETE');
+        if (editingTaskId === id) stopEditing();
+        tasks = tasks.filter(task => task.id !== id);
+        renderTasksList();
+    } catch (err) {
+        alert(err.message);
+    }
 }
 
 setInterval(() => {
     const currentTime = Date.now();
-    let changed = false;
 
     tasks.forEach(task => {
         if (task.completed) return;
+
+        let changed = false;
 
         if (!task.notified && currentTime >= task.time) {
             task.notified = true;
             task.reminded3h = true;
             task.reminded1h = true;
             changed = true;
-            ringAlarm({
-                title: 'Task Due Now',
-                message: task.name,
-                taskId: task.id
-            });
+            ringAlarm({ title: 'Task Due Now', message: task.name, taskId: task.id });
         } else if (!task.notified && !task.reminded1h && currentTime >= task.time - HOUR_MS) {
             task.reminded1h = true;
             task.reminded3h = true;
             changed = true;
-            ringAlarm({
-                title: '1 Hour Left',
-                message: task.name,
-                taskId: task.id
-            });
+            ringAlarm({ title: '1 Hour Left', message: task.name, taskId: task.id });
         } else if (!task.notified && !task.reminded3h && currentTime >= task.time - 3 * HOUR_MS) {
             task.reminded3h = true;
             changed = true;
-            ringAlarm({
-                title: '3 Hours Left',
-                message: task.name,
-                taskId: task.id
-            });
+            ringAlarm({ title: '3 Hours Left', message: task.name, taskId: task.id });
+        }
+
+        if (changed) {
+            api('/tasks/' + task.id, 'PATCH', {
+                notified: task.notified,
+                reminded3h: task.reminded3h,
+                reminded1h: task.reminded1h
+            }).catch(() => { });
         }
     });
-
-    if (changed) {
-        save('myTasks', tasks);
-    }
 }, 1000);

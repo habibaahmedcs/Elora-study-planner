@@ -22,20 +22,7 @@ let timerRemaining = timerTotal;
 let timerEndTime = null;
 let timerInterval = null;
 let timerSessionStart = null;
-
-let studyLog = load('studyLog', []);
-if (!Array.isArray(studyLog)) studyLog = [];
-studyLog = studyLog.map(s => {
-    if (!s.start) {
-        const st = new Date(s.day).getTime() || Date.now();
-        return { ...s, start: st, end: st + (s.minutes || 0) * 60000 };
-    }
-    return s;
-});
-
-function saveStudyLog() {
-    save('studyLog', studyLog);
-}
+let studyLog = [];
 
 function sessionsOn(key) {
     return studyLog.filter(s => dateKey(new Date(s.start)) === key);
@@ -55,9 +42,14 @@ function createSessionCard(s) {
     `;
 }
 
-function deleteStudySession(id) {
+async function deleteStudySession(id) {
+    try {
+        await api('/study/' + id, 'DELETE');
+    } catch (err) {
+        alert(err.message);
+        return;
+    }
     studyLog = studyLog.filter(s => s.id !== id);
-    saveStudyLog();
     renderStudyStats();
     renderCalendar();
     renderDashboard();
@@ -149,22 +141,25 @@ function goToNextPhase(autoStart) {
     if (autoStart) startTimer();
 }
 
-function finishTimer() {
+async function finishTimer() {
     stopTimerInterval();
 
     let title, message;
     if (timerMode === 'focus') {
         const end = Date.now();
         const start = timerSessionStart || (end - timerTotal * 1000);
-        studyLog.push({
-            id: end,
-            day: new Date(start).toDateString(),
-            subject: (studySubject.value || '').trim() || 'General',
-            minutes: Math.round(timerTotal / 60),
-            start: start,
-            end: end
-        });
-        saveStudyLog();
+                try {
+            const created = await api('/study', 'POST', {
+                owner: userId,
+                subject: (studySubject.value || '').trim() || 'General',
+                minutes: Math.round(timerTotal / 60),
+                start: start,
+                end: end
+            });
+            studyLog.push(created);
+        } catch (err) {
+            alert(err.message);
+        }
 
         const todayCount = sessionsOn(dateKey(new Date())).length;
         const longBreak = todayCount % SESSIONS_BEFORE_LONG_BREAK === 0;

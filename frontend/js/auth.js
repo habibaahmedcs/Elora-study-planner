@@ -1,26 +1,20 @@
-const USERS_KEY = 'eloraUsers';
 const SESSION_KEY = 'eloraSession';
+
+async function api(path, method = 'GET', body) {
+  const response = await fetch('/api' + path, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error);
+  return data;
+}
 
 if (localStorage.getItem(SESSION_KEY)) location.replace('index.html');
 
 const $ = id => document.getElementById(id);
 const msg = text => { $('authMsg').textContent = text; };
-
-function getUsers() {
-  try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
-  catch { return {}; }
-}
-
-async function hashPassword(pw, salt) {
-  const data = new TextEncoder().encode(salt + pw);
-  const buf = await crypto.subtle.digest('SHA-256', data);
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
-function makeSalt() {
-  return [...crypto.getRandomValues(new Uint8Array(16))]
-    .map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 function showTab(login) {
   $('loginForm').style.display = login ? 'flex' : 'none';
@@ -41,23 +35,25 @@ $('signupForm').addEventListener('submit', async e => {
   if (pass.length < 6) return msg('Password must be at least 6 characters.');
   if (pass !== $('signupPass2').value) return msg('Passwords do not match.');
 
-  const users = getUsers();
-  if (users[user]) return msg('Username already taken.');
-
-  const salt = makeSalt();
-  users[user] = { salt, hash: await hashPassword(pass, salt) };
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-  localStorage.setItem(SESSION_KEY, user);
-  location.replace('index.html');
+  try {
+    const created = await api('/users/signup', 'POST', { username: user, password: pass });
+    localStorage.setItem(SESSION_KEY, created.id);
+    location.replace('index.html');
+  } catch (err) {
+    msg(err.message);
+  }
 });
 
 $('loginForm').addEventListener('submit', async e => {
   e.preventDefault();
-  const user = $('loginUser').value.trim().toLowerCase();
-  const u = getUsers()[user];
-  if (!u || (await hashPassword($('loginPass').value, u.salt)) !== u.hash) {
-    return msg('Wrong username or password.');
+  try {
+    const found = await api('/users/login', 'POST', {
+      username: $('loginUser').value,
+      password: $('loginPass').value
+    });
+    localStorage.setItem(SESSION_KEY, found.id);
+    location.replace('index.html');
+  } catch (err) {
+    msg(err.message);
   }
-  localStorage.setItem(SESSION_KEY, user);
-  location.replace('index.html');
 });

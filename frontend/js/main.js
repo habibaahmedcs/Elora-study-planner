@@ -12,41 +12,45 @@ const pageRoutes = {
     '#profile': 'profile'
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-    const navLinks = document.querySelectorAll('.links a');
-
-    function handleRouting() {
-        const currentHash = pageRoutes[window.location.hash] ? window.location.hash : '#dashboard';
-
-        navLinks.forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === currentHash);
-        });
-
-        Object.values(pageRoutes).forEach(id => {
-            const el = document.getElementById(id);
-            if (el) el.style.display = 'none';
-        });
-
-        const target = document.getElementById(pageRoutes[currentHash]);
-        if (target) target.style.display = 'block';
-
-        closeSidebar();
-        window.scrollTo(0, 0);
-
-        renderDashboard();
-        renderProfile();
-        renderCalendar();
-        renderProgress();
-        renderStudyStats();
+document.addEventListener('DOMContentLoaded', async () => {
+    try {
+        [me, tasks, timetable, studyLog] = await Promise.all([
+            api('/users/' + userId),
+            api('/tasks?owner=' + userId),
+            api('/timetable?owner=' + userId),
+            api('/study?owner=' + userId)
+        ]);
+    } catch (err) {
+        localStorage.removeItem(SESSION_KEY);
+        location.replace('login.html');
+        return;
     }
 
-    handleRouting();
-    window.addEventListener('hashchange', handleRouting);
+    const navLinks = document.querySelectorAll('.links a');
 
-    renderTasksList();
+    function showPage() {
+        const hash = pageRoutes[location.hash] ? location.hash : '#dashboard';
+
+        document.querySelectorAll('.page-section').forEach(section => {
+            section.style.display = section.id === pageRoutes[hash] ? 'block' : 'none';
+        });
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === hash);
+        });
+
+        closeSidebar();
+        renderNavUser();
+        window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', showPage);
+
+    renderTasksList();   // tasks + calendar + progress + dashboard
     renderTimetable();
+    renderStudyStats();
+    renderProfile();
+    showPage();
 });
-
 /* ============================================================
    Logout
    ============================================================ */
@@ -64,7 +68,7 @@ document.querySelectorAll('[data-logout]').forEach(btn => {
 document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
-    const id = Number(el.dataset.id);
+   const id = el.dataset.id;
 
     switch (el.dataset.action) {
         case 'complete-task':

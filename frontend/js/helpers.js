@@ -1,29 +1,23 @@
 /* ============================================================
    Auth / Helpers
    ============================================================ */
-const USERS_KEY = 'eloraUsers';
 const SESSION_KEY = 'eloraSession';
 
 if (!localStorage.getItem(SESSION_KEY)) location.replace('login.html');
 
-const currentUser = localStorage.getItem(SESSION_KEY);
+const userId = localStorage.getItem(SESSION_KEY);
+let me = {};
 
-function getUsers() {
-    try { return JSON.parse(localStorage.getItem(USERS_KEY)) || {}; }
-    catch { return {}; }
+async function api(path, method = 'GET', body) {
+    const response = await fetch('/api' + path, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error);
+    return data;
 }
-function saveUsers(u) { localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
-
-async function hashPassword(pw, salt) {
-    const data = new TextEncoder().encode(salt + pw);
-    const buf = await crypto.subtle.digest('SHA-256', data);
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
-function makeSalt() {
-    return [...crypto.getRandomValues(new Uint8Array(16))]
-        .map(b => b.toString(16).padStart(2, '0')).join('');
-}
-
 function esc(str) {
     return String(str ?? '')
         .replace(/&/g, '&amp;')

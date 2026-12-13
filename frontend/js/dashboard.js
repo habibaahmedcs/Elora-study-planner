@@ -10,8 +10,7 @@ function renderDashboard() {
 
     const welcomeEl = document.getElementById('dashWelcome');
     if (welcomeEl) {
-        const u = getUsers()[currentUser] || {};
-        welcomeEl.textContent = '✮Welcome back, ' + (u.name || currentUser);
+               welcomeEl.textContent = '✮Welcome back, ' + (me.name || me.username);
     }
 
     document.getElementById('dashDate').textContent = new Date()

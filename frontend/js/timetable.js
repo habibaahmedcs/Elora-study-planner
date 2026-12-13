@@ -1,27 +1,7 @@
 /* ============================================================
    Timetable (array based, supports multiple classes per slot)
    ============================================================ */
-function migrateTimetable(data) {
-    if (Array.isArray(data)) return data;
-    if (!data || typeof data !== 'object') return [];
-    return Object.entries(data)
-        .filter(([, e]) => e && typeof e.rawTime === 'string')
-        .map(([key, e], i) => {
-            const [start, end] = e.rawTime.split('|');
-            return {
-                id: Date.now() + i,
-                day: key.split('_')[0],
-                start,
-                end,
-                subject: e.subject,
-                room: e.room,
-                type: e.type
-            };
-        });
-}
-
-let timetable = migrateTimetable(load('myTimetable', {}));
-save('myTimetable', timetable);
+ let timetable = [];
 
 function formatTime12Hour(time24) {
     if (!time24) return '';
@@ -34,7 +14,7 @@ function formatTime12Hour(time24) {
 
 const timetableForm = document.getElementById('timetableForm');
 if (timetableForm) {
-    timetableForm.addEventListener('submit', function (e) {
+    timetableForm.addEventListener('submit', async function (e) {
         e.preventDefault();
 
         const day = document.getElementById('classDay').value;
@@ -54,17 +34,20 @@ if (timetableForm) {
             `This overlaps with "${clash.subject}" (${formatTime12Hour(clash.start)} - ${formatTime12Hour(clash.end)}). Add anyway?`
         )) return;
 
-        timetable.push({
-            id: Date.now(),
-            day, start, end,
-            subject, room, type
-        });
+               try {
+            const entry = await api('/timetable', 'POST', {
+                owner: userId, day, start, end, subject, room, type
+            });
+            timetable.push(entry);
+        } catch (err) {
+            alert(err.message);
+            return;
+        }
 
-        save('myTimetable', timetable);
         renderTimetable();
         renderCalendar();
         renderDashboard();
-        this.reset();
+        timetableForm.reset();
     });
 }
 
@@ -125,9 +108,14 @@ function renderTimetable() {
     }).join('');
 }
 
-function deleteTimetableEntry(id) {
+async function deleteTimetableEntry(id) {
+    try {
+        await api('/timetable/' + id, 'DELETE');
+    } catch (err) {
+        alert(err.message);
+        return;
+    }
     timetable = timetable.filter(c => c.id !== id);
-    save('myTimetable', timetable);
     renderTimetable();
     renderCalendar();
     renderDashboard();
