@@ -2,19 +2,28 @@
    Auth / Helpers
    ============================================================ */
 const SESSION_KEY = 'eloraSession';
+const TOKEN_KEY = 'eloraToken';
 
-if (!localStorage.getItem(SESSION_KEY)) location.replace('login.html');
+if (!localStorage.getItem(SESSION_KEY) || !localStorage.getItem(TOKEN_KEY)) location.replace('login.html');
 
 const userId = localStorage.getItem(SESSION_KEY);
 let me = {};
 
 async function api(path, method = 'GET', body) {
+    const headers = { 'Content-Type': 'application/json' };
+    const token = localStorage.getItem(TOKEN_KEY);
+    if (token) headers.Authorization = 'Bearer ' + token;
     const response = await fetch('/api' + path, {
         method,
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: body ? JSON.stringify(body) : undefined
     });
     const data = await response.json();
+    if (response.status === 401) {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(TOKEN_KEY);
+        location.replace('login.html');
+    }
     if (!response.ok) throw new Error(data.error);
     return data;
 }

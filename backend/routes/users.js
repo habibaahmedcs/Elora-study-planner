@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const User = require("../models/User");
 const { validateSignup } = require("../middleware/validate");
+const { auth, signToken } = require("../middleware/auth");
 
 const router = express.Router();
 
@@ -9,7 +10,7 @@ router.post("/signup", validateSignup, async (req, res, next) => {
   try {
     const password = await bcrypt.hash(req.body.password, 10);
     const user = await User.create({ username: req.body.username, password });
-    res.status(201).json(user);
+    res.status(201).json({ ...user.toJSON(), token: signToken(user) });
   } catch (err) {
     next(err);
   }
@@ -23,13 +24,21 @@ router.post("/login", async (req, res, next) => {
     if (!ok) {
       return res.status(401).json({ error: "Wrong username or password." });
     }
-    res.json(user);
+    res.json({ ...user.toJSON(), token: signToken(user) });
   } catch (err) {
     next(err);
   }
 });
+router.use(auth);
 
-router.get("/:id", async (req, res, next) => {
+function ownProfileOnly(req, res, next) {
+  if (req.params.id !== req.userId) {
+    return res.status(403).json({ error: "Not allowed." });
+  }
+  next();
+}
+
+router.get("/:id", ownProfileOnly, async (req, res, next) => {
   try {
     const user = await User.findById(req.params.id);
     if (!user) return res.status(404).json({ error: "User not found" });
@@ -39,7 +48,7 @@ router.get("/:id", async (req, res, next) => {
   }
 });
 
-router.patch("/:id", async (req, res, next) => {
+router.patch("/:id", ownProfileOnly, async (req, res, next) => {
   try {
     const { name, email, age, avatar } = req.body;
     const user = await User.findByIdAndUpdate(req.params.id, { name, email, age, avatar },

@@ -22,34 +22,12 @@ document.addEventListener('DOMContentLoaded', async () => {
         ]);
     } catch (err) {
         localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(TOKEN_KEY);
         location.replace('login.html');
         return;
     }
 
     const navLinks = document.querySelectorAll('.links a');
-
-    function showPage() {
-        const hash = pageRoutes[location.hash] ? location.hash : '#dashboard';
-
-        document.querySelectorAll('.page-section').forEach(section => {
-            section.style.display = section.id === pageRoutes[hash] ? 'block' : 'none';
-        });
-        navLinks.forEach(link => {
-            link.classList.toggle('active', link.getAttribute('href') === hash);
-        });
-
-        closeSidebar();
-        renderNavUser();
-        window.scrollTo(0, 0);
-    }
-
-    window.addEventListener('hashchange', showPage);
-
-    renderTasksList();   // tasks + calendar + progress + dashboard
-    renderTimetable();
-    renderStudyStats();
-    renderProfile();
-    showPage();
 });
 /* ============================================================
    Logout
@@ -58,6 +36,7 @@ document.querySelectorAll('[data-logout]').forEach(btn => {
     btn.addEventListener('click', () => {
         if (!confirm('Logout?')) return;
         localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(TOKEN_KEY);
         location.replace('login.html');
     });
 });

@@ -1,4 +1,5 @@
 const SESSION_KEY = 'eloraSession';
+const TOKEN_KEY = 'eloraToken';
 
 async function api(path, method = 'GET', body) {
   const response = await fetch('/api' + path, {
@@ -11,7 +12,7 @@ async function api(path, method = 'GET', body) {
   return data;
 }
 
-if (localStorage.getItem(SESSION_KEY)) location.replace('index.html');
+if (localStorage.getItem(SESSION_KEY) && localStorage.getItem(TOKEN_KEY)) location.replace('index.html');
 
 const $ = id => document.getElementById(id);
 const msg = text => { $('authMsg').textContent = text; };
@@ -38,6 +39,7 @@ $('signupForm').addEventListener('submit', async e => {
   try {
     const created = await api('/users/signup', 'POST', { username: user, password: pass });
     localStorage.setItem(SESSION_KEY, created.id);
+    localStorage.setItem(TOKEN_KEY, created.token);
     location.replace('index.html');
   } catch (err) {
     msg(err.message);
@@ -52,6 +54,7 @@ $('loginForm').addEventListener('submit', async e => {
       password: $('loginPass').value
     });
     localStorage.setItem(SESSION_KEY, found.id);
+    localStorage.setItem(TOKEN_KEY, found.token);
     location.replace('index.html');
   } catch (err) {
     msg(err.message);
