@@ -28,7 +28,31 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     const navLinks = document.querySelectorAll('.links a');
+
+    function showPage() {
+        const hash = pageRoutes[location.hash] ? location.hash : '#dashboard';
+
+        document.querySelectorAll('.page-section').forEach(section => {
+            section.style.display = section.id === pageRoutes[hash] ? 'block' : 'none';
+        });
+        navLinks.forEach(link => {
+            link.classList.toggle('active', link.getAttribute('href') === hash);
+        });
+
+        closeSidebar();
+        renderNavUser();
+        window.scrollTo(0, 0);
+    }
+
+    window.addEventListener('hashchange', showPage);
+
+    renderTasksList();   // tasks + calendar + progress + dashboard
+    renderTimetable();
+    renderStudyStats();
+    renderProfile();
+    showPage();
 });
+
 /* ============================================================
    Logout
    ============================================================ */
@@ -47,7 +71,7 @@ document.querySelectorAll('[data-logout]').forEach(btn => {
 document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-action]');
     if (!el) return;
-   const id = el.dataset.id;
+    const id = el.dataset.id;
 
     switch (el.dataset.action) {
         case 'complete-task':
